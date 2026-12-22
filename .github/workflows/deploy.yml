@@ -24,7 +24,7 @@ jobs:
       - name: Prepare game files
         run: |
           mkdir -p dist
-          unzip -q neno-rpg3d-github.zip -d dist
+          unzip -q neno-rpg3d-github-pvp.zip -d dist
           test -f dist/index.html
 
       - name: Upload Pages artifact
