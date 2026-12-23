@@ -1,0 +1,167 @@
+<title>أسطورة بالغلط</title>
+<meta name="claude:search" content="3D toon-shaded action RPG for Android touch screens. Fight skeletons in a dungeon room, swap armor, headgear and weapons on a modular hero, fuse skills and unlock passives. Arabic interface.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&display=swap">
+<style>
+:root{--bg:#12131f;--panel:#1b1e36;--card:#262a48;--on:#3d4a86;--line:#6b76b5;--fg:#fff;--soft:#b9c2f0;--gold:#ffd84a;--ok:#8dffa8;color-scheme:dark}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--fg)}
+body{font-family:Cairo,"Noto Sans Arabic",system-ui,sans-serif}
+#stage{position:fixed;left:0;top:0;transform-origin:0 0;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;direction:rtl}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+#me{position:absolute;left:12px;top:10px;width:230px;background:#181a2ed0;border-radius:14px;padding:6px 10px 8px;font-size:13px;font-weight:800;text-align:center}
+.bar{position:relative;height:16px;border-radius:8px;background:#0e0f1c;margin-top:4px;overflow:hidden;direction:ltr}
+.bar i{position:absolute;inset:0 auto 0 0}.bar b{position:relative;display:block;font-size:11px;line-height:16px}
+#hp i{background:#e5434f}#mp i{background:#2f8ff0}#xp{height:5px}#xp i{background:var(--gold)}
+#quest{position:absolute;left:12px;top:100px;width:170px;background:#181a2eb0;border-radius:10px;padding:3px 8px;font-size:12px;text-align:center}
+#coins{position:absolute;left:12px;top:150px;width:170px;background:#181a2eb0;border-radius:10px;padding:3px 8px;font-size:12px;text-align:center;color:var(--gold)}
+.npc{position:absolute;transform:translate(-50%,-100%);font-size:12px;background:#181a2ecc;padding:2px 8px;border-radius:8px;white-space:nowrap;pointer-events:none}
+#quest b{color:var(--gold);display:block}
+#tabs{position:absolute;right:12px;top:10px;display:flex;gap:8px;direction:ltr}
+#tabs button{position:relative;width:92px;height:40px;border-radius:12px;background:#181a2edd;border:2px solid var(--line);font-weight:800}
+.badge{position:absolute;top:-7px;left:-6px;background:#e5434f;border-radius:10px;min-width:20px;line-height:20px;font-size:12px}
+#joy,#knob{position:absolute;border-radius:50%;pointer-events:none}
+#joy{width:136px;height:136px;background:#14162855;border:2px solid #ffffff55}
+#knob{width:58px;height:58px;left:39px;top:39px;background:#ebeeffbb}
+.act{position:absolute;border-radius:50%;background:#181a2ed9;border:3px solid var(--c,#8fd0ff);font-weight:800;line-height:1.15;padding:0;direction:rtl}
+.act small{display:block;font-size:10px;color:#9fc4ff}
+.act.cool small{visibility:hidden}.act.cool{color:transparent}
+.act.cool::after{color:#fff;content:attr(data-cd);position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;font-size:20px;background:conic-gradient(#000c var(--p),#0004 0)}
+#attack{right:20px;bottom:20px;width:112px;height:112px;font-size:24px}
+#s0{right:150px;bottom:14px}#s1{right:132px;bottom:104px}#s2{right:42px;bottom:152px}
+.skill{width:78px;height:78px;font-size:15px}
+#dodge{right:244px;bottom:20px;width:62px;height:62px;--c:#c9cfe8;font-size:13px}
+#potion{right:16px;bottom:246px;width:62px;height:62px;--c:#ff6b7a;font-size:13px}
+#msg{position:absolute;left:0;right:0;top:66px;text-align:center;font-size:20px;font-weight:800;color:var(--gold);text-shadow:0 2px 4px #000;pointer-events:none}
+.num{position:absolute;font-weight:800;font-size:21px;text-shadow:0 0 3px #000,0 2px 3px #000;transform:translate(-50%,-50%);white-space:nowrap}
+.hpb{position:absolute;width:46px;height:6px;margin-left:-23px;background:#201a2e;border-radius:3px;overflow:hidden;direction:ltr}
+.hpb i{display:block;height:100%;background:#ef4b55}
+.hpb.elite{overflow:visible;outline:1px solid #ffd84a}
+.hpb b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;text-shadow:0 0 3px #000,0 1px 2px #000}
+.over{position:absolute;inset:0;z-index:40;background:#080912c4;display:grid;place-items:center}
+#box{position:relative;width:min(820px,100% - 24px);height:calc(100% - 24px);background:var(--panel);border:2px solid var(--line);border-radius:18px;overflow:auto;touch-action:auto;padding:10px 16px;box-sizing:border-box;text-align:center}
+#box h2{margin:0 0 6px;font-size:21px}#box p{margin:4px 0;color:var(--soft);font-size:13px}
+#close{position:absolute;left:12px;top:10px;background:#a43b4c;border-radius:10px;padding:4px 20px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:8px;margin-top:8px}
+.card{background:var(--card);border:2px solid #4b5282;border-radius:12px;padding:6px;line-height:1.35}
+.card.on{background:var(--on);border-color:var(--gold)}
+.card strong{display:block;font-size:15px}.card span{display:block;font-size:11px;color:var(--soft)}.card em{font-style:normal;font-size:11px;color:var(--ok)}
+.col h3{margin:4px 0;font-size:15px;color:var(--gold)}.col .card{display:block;width:100%;margin-bottom:6px;padding:3px 6px}
+
+#quality{position:absolute;left:84px;top:150px;background:#181a2eb0;border-radius:10px;padding:2px 12px;font-size:12px}
+#pause{position:absolute;left:calc(50% + 30px);top:6px;z-index:30;width:38px;height:30px;padding:0;border-radius:9px;background:#181a2ecc;border:2px solid var(--line);font-size:15px;line-height:1}
+[hidden]{display:none!important}
+html:not([lang=ar]) #stage,html:not([lang=ar]) .act,html:not([lang=ar]) .menu{direction:ltr}
+.langrow{display:flex;gap:6px;justify-content:center;margin-top:4px;direction:ltr}.langrow button{padding:4px 10px;font-size:12px;border-radius:9px;background:#181a2ecc;border:2px solid var(--line)}.langrow button.on{background:var(--on)}
+#mute,#quality{display:none}
+#stage.menu-on #pause{display:none}
+#fs{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:30;width:38px;height:30px;padding:0;border-radius:9px;background:#181a2ecc;border:2px solid var(--line);font-size:16px;line-height:1}
+#stage.menu-on #me,#stage.menu-on #quest,#stage.menu-on #coins,#stage.menu-on #tabs,#stage.menu-on .act,#stage.menu-on #joy,#stage.menu-on #msg{visibility:hidden}
+#main{display:flex;justify-content:flex-end;align-items:center;direction:ltr;padding:0 7%;background:linear-gradient(270deg,#080912f2 0,#080912d0 38%,#08091200 78%)}
+.menu{direction:rtl;display:grid;gap:9px;min-width:250px;text-align:center}
+.menu h1{margin:0;font-size:38px;color:var(--gold);text-shadow:0 3px 0 #7a4a00,0 0 18px #ffb52e88;line-height:1.1}
+.menu h2{margin:0}.menu p{margin:0;color:var(--soft);font-size:13px}
+.menu button{background:var(--card);border:2px solid #4b5282;border-radius:14px;padding:8px 30px;font-size:18px;font-weight:800;line-height:1.25}
+.menu button small{display:block;font-size:11px;font-weight:600;color:var(--soft)}
+.menu button.main{background:var(--on);border-color:var(--gold)}
+.menu button:disabled{opacity:.4}
+#mute{position:absolute;left:12px;top:150px;background:#181a2eb0;border-radius:10px;padding:2px 12px;font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.row>b{font-size:13px;color:var(--gold);min-width:74px;text-align:right}
+.chip{background:var(--card);border:2px solid #4b5282;border-radius:10px;padding:3px 10px;font-weight:800;font-size:13px;line-height:1.3}
+.chip.on{background:var(--on);border-color:var(--gold)}
+.chip small{display:block;font-size:10px;font-weight:600;color:var(--soft)}
+
+.wand{display:flex;gap:6px;justify-content:center;margin:8px 0 2px;flex-wrap:wrap}
+.wslot{width:68px;height:64px;border:2px dashed var(--c);border-radius:10px;background:#1a1d3a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.wslot.full{border-style:solid;background:color-mix(in srgb,var(--c) 22%,#1a1d3a)}
+.wslot small{font-size:9px;color:var(--soft)}.wslot b{font-size:13px}
+.wslot.hot{outline:3px solid var(--gold)}
+.hint{font-size:11px;color:var(--soft);text-align:center;margin:2px 0 6px}
+.pgroup h4{margin:8px 0 4px;font-size:13px;color:var(--gold)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
+.part{background:#20254a;border:2px solid var(--c);border-radius:10px;padding:5px 3px;color:#fff;line-height:1.25;min-height:46px;user-select:none}
+.part b{display:block;font-size:12px}.part small{display:block;font-size:9px;color:var(--soft)}
+.part.on{background:color-mix(in srgb,var(--c) 30%,#20254a);box-shadow:0 0 0 2px var(--gold)}
+.part.lock{opacity:.35;border-style:dotted}
+.dragghost{position:fixed;z-index:99;pointer-events:none;padding:6px 10px;border-radius:10px;background:#20254a;border:2px solid var(--gold);color:#fff;font-weight:800;font-size:13px;transform:translate(-50%,-120%)}
+.preview{margin:8px 0;line-height:1.5}.preview strong{display:block;font-size:17px}.preview span{display:block;font-size:12px;color:var(--soft)}
+#box button{touch-action:auto}
+.orbbox{display:flex;gap:12px;align-items:center;background:#20254a;border:2px solid #4b5282;border-radius:14px;padding:8px 10px;margin:8px 0;text-align:right}
+.orb{flex:none;width:68px;height:68px;border-radius:50%;background:var(--g);display:grid;place-items:center;box-shadow:0 0 18px var(--c)}
+.orb span{width:52px;height:52px;border-radius:50%;background:#14162add;display:grid;place-items:center;font-size:28px}
+.orbinfo{display:grid;gap:2px;line-height:1.4}.orbinfo strong{font-size:17px}.orbinfo span{font-size:12px;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 8px}
+.chipx{background:color-mix(in srgb,var(--c) 22%,#1a1d3a);border:2px solid var(--c);border-radius:20px;padding:3px 10px;font-size:13px;font-weight:800;color:#fff}
+.chipx.fixed{opacity:.9}
+.cats{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.cat{background:var(--card);border:2px solid #4b5282;border-radius:12px;padding:5px 14px;font-weight:800;font-size:14px}
+.cat.on{background:var(--on);border-color:var(--gold)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin:6px 0 10px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:1px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 18%,#20254a),#20254a);border:2px solid color-mix(in srgb,var(--c) 70%,#20254a);border-radius:14px;padding:7px 4px;color:#fff;line-height:1.25;min-height:84px}
+.tile i{font-style:normal;font-size:26px;line-height:1.1}.tile b{font-size:13px}.tile small{font-size:10px;color:var(--soft)}
+.tile.on{box-shadow:0 0 0 3px var(--gold),0 0 14px var(--c)}
+.tile.lock{opacity:.35;border-style:dotted}
+
+.card.locked{opacity:.45}
+.lib-title{margin:12px 0 0;color:var(--gold);font-size:15px}
+.hpb.boss{width:130px;height:11px;margin-left:-65px;border:2px solid #ffd84a}
+
+#cine{z-index:40;background:radial-gradient(ellipse at 50% 30%,#2a1f4d 0,#0a0816 85%);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;padding:10px 14px 12px;box-sizing:border-box;cursor:pointer}
+#cine-img{flex:1;min-height:0;max-width:100%;object-fit:contain;border-radius:12px;box-shadow:0 6px 30px #000a}
+#cine-img[hidden]{display:none}
+#cine-text{width:min(760px,100%);text-align:center;background:#12132bdd;border:2px solid var(--line);border-radius:14px;padding:8px 14px;box-sizing:border-box}
+#cine-who{color:var(--gold);font-size:14px}#cine-line{margin:4px 0;font-size:17px;line-height:1.7}#cine-line:empty,#cine-who:empty{display:none}
+#cine-line.big{font-size:30px;color:var(--gold);text-shadow:0 3px 0 #7a4a00}#cine-line small{font-size:16px;color:var(--soft)}
+#cine-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#cine-btns button{background:var(--on);border:2px solid var(--gold);border-radius:12px;padding:6px 22px;font-weight:800;font-size:16px;line-height:1.3}
+#cine-btns button small{display:block;font-size:11px;font-weight:600;color:var(--soft)}
+#cine-skip{position:absolute;left:12px;top:10px;background:#181a2edd;border:2px solid var(--line);border-radius:10px;padding:4px 14px;font-weight:800;font-size:13px}
+.bubble{position:absolute;transform:translate(-50%,-100%);max-width:240px;background:#fffbe9;color:#222;border:2px solid #222;border-radius:12px;padding:3px 10px;font-size:13px;font-weight:800;text-align:center;line-height:1.45;pointer-events:none}
+#flash{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 30px #e02b3b}
+.num{animation:pop .22s ease-out}@keyframes pop{from{scale:1.7}to{scale:1}}
+
+/* ضد صاحبك */
+#stage.pvp-on #quest,#stage.pvp-on #coins,#stage.pvp-on #tabs,#stage.pvp-on #potion,#stage.pvp-on #pause{visibility:hidden}
+#pvphud{position:absolute;left:50%;top:40px;transform:translateX(-50%);width:230px;text-align:center;font-size:13px;font-weight:800;background:#181a2ecc;border-radius:12px;padding:3px 10px 6px;pointer-events:none}
+#pvphp i{background:#ff4f5e}
+#bossbar{position:absolute;left:50%;top:40px;transform:translateX(-50%);width:300px;text-align:center;font-size:14px;font-weight:800;background:#181a2ecc;border:2px solid #ffd84a;border-radius:12px;padding:3px 10px 6px;pointer-events:none;z-index:4}#bossbar .bar{height:12px;margin-top:3px}#bossbar .bar i{background:linear-gradient(90deg,#ff4f5e,#ff9a3c)}#bossbar small{font-size:10px;color:var(--soft)}
+#pvpbanner{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:54px;font-weight:800;color:var(--gold);text-shadow:0 4px 0 #7a4a00,0 0 24px #000;pointer-events:none}
+#pvpexit{position:absolute;left:12px;top:100px;background:#a43b4c;border-radius:10px;padding:4px 14px;font-size:13px;font-weight:800;z-index:5}
+#pvparrow{position:absolute;color:#ff4f5e;font-size:30px;text-shadow:0 0 6px #000;pointer-events:none;line-height:1}
+.big-code{font-size:46px;letter-spacing:10px;font-weight:800;color:var(--gold);direction:ltr;margin:10px 0}
+.in{width:92%;box-sizing:border-box;background:#0e0f1c;color:#fff;border:2px solid #4b5282;border-radius:10px;padding:8px;font:inherit;font-size:15px;margin:4px 0;text-align:center}
+textarea.in{height:64px;font-size:11px;direction:ltr;text-align:left;word-break:break-all;resize:none}
+.err{color:#ff8a8a;font-size:13px;min-height:18px}
+#load{position:absolute;inset:0;display:grid;place-items:center;background:var(--bg);font-size:20px;text-align:center;padding:16px}
+</style>
+<div id="stage" class="menu-on">
+  <canvas id="gl" aria-label="أسطورة بالغلط"></canvas>
+  <div class="layer" id="world"></div>
+  <div id="me"><span id="lvl"></span><div class="bar" id="hp"><i></i><b></b></div><div class="bar" id="mp"><i></i><b></b></div><div class="bar" id="xp"><i></i></div></div>
+  <div id="coins">عملات: 0</div><div id="quest"><b></b><span></span></div>
+  <div id="tabs"><button data-tab="passives">الباسيف<span class="badge" id="ppts"></span></button><button data-tab="stats">الإحصائيات<span class="badge" id="pts"></span></button><button data-tab="skills">المهارات</button><button data-tab="gear">العتاد<span class="badge" id="evos"></span></button></div>
+  <button id="fs" aria-label="ملء الشاشة">⛶</button>
+  <button id="mute">صوت: آه</button>
+  <button id="quality"></button>
+  <button id="pause" title="إيقاف مؤقت" aria-label="إيقاف مؤقت">⏸</button>
+  <div id="joy"><div id="knob"></div></div>
+  <button class="act" id="attack">ضرب</button>
+  <button class="act skill" id="s0"></button><button class="act skill" id="s1"></button><button class="act skill" id="s2"></button>
+  <button class="act" id="dodge">مراوغة</button>
+  <button class="act" id="potion"></button>
+  <div id="flash"></div>
+  <div id="msg" role="status"></div>
+  <div id="pvphud" hidden><div id="pvpscore"></div><div class="bar" id="pvphp"><i></i><b></b></div></div>
+  <div id="bossbar" hidden><b id="bossname"></b><div class="bar"><i></i></div><small id="bossph"></small></div>
+  <div id="pvpbanner" hidden></div>
+  <button id="pvpexit" hidden>انسحاب</button>
+  <div id="pvparrow" hidden>▶</div>
+  <div class="over" id="main"><div class="menu"><h1>أسطورة بالغلط</h1><p>رحلة كوميدية في لا لا لاند</p><div class="langrow"><button data-lang="ar">العربية</button><button data-lang="en">English</button><button data-lang="id">Indonesia</button></div><button class="main" id="m-continue"></button><button id="m-new">لعبة جديدة</button><button id="m-board">لوحة الصدارة</button><button id="m-pvp" disabled>ضد صاحبك<small>قريباً</small></button><button id="m-sandbox">تدريب</button><button id="m-settings">الإعدادات</button><button id="m-stats">الإحصائيات</button></div></div>
+  <div class="over" id="panel" hidden><div id="box"></div></div>
+  <div class="over" id="dead" hidden><div class="menu"><h2 style="color:#ff8080;font-size:30px">وقعت في المعركة</h2><p id="summary"></p><button class="main" id="revive">حاول تاني</button><button id="tomain">القائمة الرئيسية</button></div></div>
+  <div class="over" id="cine" hidden><img id="cine-img" alt=""><div id="cine-text"><b id="cine-who"></b><p id="cine-line"></p><div id="cine-btns"></div></div><button id="cine-skip">تخطي ⏭</button></div>
+  <div id="load">بنحمّل الغرفة…</div>
+</div>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<script type="module" src="./game.js"></script>

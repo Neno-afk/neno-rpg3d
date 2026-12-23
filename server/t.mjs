@@ -1,0 +1,11 @@
+const W='ws://127.0.0.1:8787/?code=ABCD&role=';
+const mk=(r,x='')=>new Promise(res=>{const s=new WebSocket(W+r+x);const log=[];s.onmessage=e=>log.push(e.data);s.onclose=e=>log.push('close'+e.code);s.onopen=()=>res({s,log});});
+const w=ms=>new Promise(r=>setTimeout(r,ms));
+const h=await mk('host','&max=2'),g1=await mk('guest');await w(200);
+const g2=await mk('guest');await w(200);const g3=await mk('guest');await w(300);
+g1.s.send('{"a":1}');h.s.send('{"b":2}');h.s.send('{"_to":2,"c":3}');await w(300);
+const h2=await mk('host');await w(200);
+console.log('host',h.log,'g1',g1.log,'g2',g2.log,'g3',g3.log,'host2',h2.log);
+g1.s.close();await w(300);console.log('host after leave',h.log.slice(-1));
+h.s.close();await w(300);console.log('g2',g2.log.slice(-1));
+const g4=await mk('guest');await w(300);console.log('g4 no room',g4.log);process.exit();

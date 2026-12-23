@@ -1,0 +1,42 @@
+PASS old save wave.ice.split | nova.fire.linger | dash.volt.swift
+PASS dmg sword wave 
+PASS dmg sword nova 
+PASS dmg sword dash 
+PASS dmg sword rain 
+PASS dmg sword trap 
+PASS dmg sword orbit 
+PASS dmg axe wave 
+PASS dmg axe nova 
+PASS dmg axe dash 
+PASS dmg axe rain 
+PASS dmg axe trap 
+PASS dmg axe orbit 
+PASS dmg staff wave 
+PASS dmg staff nova 
+PASS dmg staff dash 
+PASS dmg staff rain 
+PASS dmg staff trap 
+PASS dmg staff orbit 
+PASS orbit sword at 1.5 
+PASS orbit sword at 2.5 
+PASS orbit axe at 1.5 
+PASS orbit axe at 2.5 
+PASS orbit staff at 1.5 
+PASS orbit staff at 2.5 
+PASS skill button 0 
+PASS skill button 1 
+PASS skill button 2 
+PASS potion 
+PASS dodge 
+PASS joystick 
+PASS mute 
+PASS gear 
+PASS stats 
+PASS passives 
+PASS forge chips orbit.ice.
+PASS forge scroll from a button [138,630,392]
+PASS portrait scroll [137,630,392]
+PASS death 
+PASS revive 
+PASS save/reload 
+errors []
