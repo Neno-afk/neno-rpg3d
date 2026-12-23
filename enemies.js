@@ -8,9 +8,9 @@ export const TYPES = {
   minion:  {model:'Skeleton_Minion',  hp:55,  atk:12, speed:2.4, r:0.55, scale:0.95, xp:14, from:1},
   warrior: {model:'Skeleton_Warrior', hp:130, atk:22, speed:1.7, r:0.75, scale:1.15, xp:30, from:1, sk:{lunge:5}},
   rogue:   {model:'Skeleton_Rogue',   hp:42,  atk:11, speed:3.7, r:0.5,  scale:0.9,  xp:18, from:2, sk:{lunge:4}},
-  mage:    {model:'Skeleton_Mage',    hp:48,  atk:15, speed:1.9, r:0.55, scale:1,    xp:22, from:3, ranged:true, keep:[3.5, 6.5], sk:{volley:3, nova:12}},
+  mage:    {model:'Skeleton_Mage',    hp:48,  atk:15, speed:1.9, r:0.55, scale:1,    xp:22, from:3, ranged:true, keep:[4, 8], sk:{volley:3, nova:12}},
   brute:   {name:'جبار', model:'Skeleton_Warrior', hp:300, atk:32, speed:1.25, r:0.95, scale:1.5, xp:48, from:3, sk:{slam:4, leap:7}},
-  archer:  {name:'رامي', model:'Skeleton_Mage', hp:38, atk:14, speed:2.4, r:0.55, scale:0.95, xp:24, from:2, ranged:true, keep:[3.5, 6.5], sk:{evade:2, volley:6}},
+  archer:  {name:'رامي', model:'Skeleton_Mage', hp:38, atk:14, speed:2.4, r:0.55, scale:0.95, xp:24, from:2, ranged:true, keep:[4, 8], sk:{evade:2, volley:6}},
   swarm:   {name:'سرب', model:'Skeleton_Minion', hp:26, atk:8, speed:3.3, r:0.42, scale:0.7, xp:7, from:1},
   bomber:  {name:'مفرقع', model:'Skeleton_Minion', hp:40, atk:30, speed:3.1, r:0.5, scale:0.9, xp:20, from:3, tint:'#ff5a3b', sk:{fuse:3}},
   raider:  {name:'بربري', model:'Barbarian', rig:'hum', hp:190, atk:26, speed:2.0, r:0.8, scale:1.2, xp:36, from:4, sk:{spin:4, lunge:7, leap:9}},
@@ -124,7 +124,7 @@ export function createEnemies(ctx) {
     const hp = Math.round(t.hp * diff.hp * hpScale(depth) * (elite && !t.boss ? 1.7 : 1) * (t.boss ? 2.4 : 1) * mod('hp'));
     const skills = Object.entries(t.sk || {}).filter(([, v]) => t.boss || depth >= v).map(([k]) => k), cds = {};
     skills.forEach(k => { cds[k] = rand(1, 3.5); });
-    const e = {type, ai:t.ai || type, x, z, root, mixer, actions, mats, el, hp, max:hp, r:t.r * mod('scale'), speed:t.speed * mod('speed') * diff.speed, xp:t.xp * (elite ? 2.5 : 1),
+    const e = {type, ai:t.ai || type, x, z, root, mixer, actions, mats, el, hp, max:hp, r:t.r * mod('scale'), speed:t.speed * mod('speed') * diff.speed * (t.boss ? 1.12 : 1.25 + Math.min(0.45, 0.01 * (depth - 1))), far:0, rush:0, depth, xp:t.xp * (elite ? 2.5 : 1),
       affixes, elite, size, ringMesh:ring, alias:hum ? HUM_ALIAS : null, caster:t.model === 'Skeleton_Mage' || t.model === 'Mage', skills, sk:t.sk || {}, cds, phase:1, timers:[], guard:0, keep:t.keep || null,
       atk:Math.round(t.atk * (t.boss ? Math.sqrt(diff.atk) * 1.35 : diff.atk) * atkScale(depth) * mod('atk')), big:type === 'warrior', boss:!!t.boss, ranged:!!t.ranged,
       h:t.boss ? 4.6 : size * 2.5, state:'spawn', t:1.3, st:{}, kx:0, kz:0, flash:0, anim:null, moves:0, stuck:0};
@@ -142,7 +142,7 @@ export function createEnemies(ctx) {
 
   /* ---------- أدوات الهجوم ---------- */
   const aim = e => Math.atan2(P.z - e.z, P.x - e.x);
-  function shoot(e, angle = aim(e), speed = 6.5, o = {}) {
+  function shoot(e, angle = aim(e), speed = 7.5, o = {}) {
     const mesh = new THREE.Mesh(new THREE.IcosahedronGeometry(o.size || 0.28, 0), new THREE.MeshBasicMaterial({color:o.color || '#ff4fd8'}));
     scene.add(mesh);
     shots.push({mesh, x:e.x, z:e.z, vx:Math.cos(angle) * speed, vz:Math.sin(angle) * speed, life:2.8, atk:Math.round(e.atk * (o.mult || 1)), from:e});
@@ -237,9 +237,15 @@ export function createEnemies(ctx) {
     const dx = P.x - e.x, dz = P.z - e.z, d = Math.hypot(dx, dz) || 1;
     if (e.boss && e.phase < 3 && e.state !== 'spawn' && e.hp < e.max * (e.phase === 1 ? 0.67 : 0.34)) phaseUp(e);
     const slow = e.st.ice || e.st.slow || e.st.earth ? 0.45 : 1;
+    // ضد اللعب من بعيد: لو اللاعب فضل بعيد، العدو القريب بيندفع ناحيته، والرماة بيقربوا أكتر
+    if (e.state === 'chase' && !e.boss) {
+      if (d > (e.keep ? 9.5 : 5.5)) e.far += dt; else e.far = Math.max(0, e.far - dt * 2);
+      if (e.far > (e.keep ? 3 : 2.2) && e.rush <= 0) { e.rush = 1.4; e.far = 0; ctx.ring(e.x, e.z, 1.2, '#ffd34a', 0.3); }
+    }
+    if (e.rush > 0) e.rush -= dt;
     const walk = (dir, name) => {
       animate(e, name);
-      const step = e.speed * slow * dt * dir, x = e.x, z = e.z;
+      const step = e.speed * slow * (e.rush > 0 ? 2.1 : 1) * dt * dir, x = e.x, z = e.z;
       if (dir > 0) { const [ux, uz] = ctx.dir(e, P.x, P.z); ctx.move(e, ux * step, uz * step); }
       else ctx.move(e, dx / d * step, dz / d * step);
       // لو لسه واقف (مش بيتحرك) لفترة، يلف على جنب عشان يفك نفسه
@@ -266,7 +272,7 @@ export function createEnemies(ctx) {
           else if (d < e.keep[0] && !ctx.blocked(e.x - dx / d, e.z - dz / d, e.r)) walk(-0.7, 'Walking_A');
           else { e.state = 'cast'; e.t = 0.8; e.anim = null; animate(e, 'Spellcast_Shoot', true, 0.8); }
         } else if (d < e.r + 1) {
-          e.state = 'windup'; e.t = e.type === 'rogue' ? 0.4 : 0.6; e.moves++;
+          e.state = 'windup'; e.t = Math.max(0.28, (e.type === 'rogue' ? 0.4 : 0.6) - 0.008 * ((e.depth || 1) - 1)); e.moves++;
           animate(e, '1H_Melee_Attack_Chop', true, e.t + 0.5);
         } else walk(1, e.type === 'rogue' || e.type === 'assassin' || e.type === 'bomber' ? 'Running_A' : 'Walking_A');
       } else if (e.state === 'skill' && e.t <= 0) {
